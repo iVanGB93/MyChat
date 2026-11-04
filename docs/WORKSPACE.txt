@@ -1,0 +1,43 @@
+AXONIC WORKSPACE — START HERE (2026-10-23)
+
+Repository ownership
+  Axonic: Django website, health/update endpoints and legacy APIs. Routes remain
+    in config/urls.py, users/urls.py, chat/urls.py and calls/urls.py. Their presence
+    means they are not proven unused. Preserve databases, migrations and media.
+  Axonic-app: current Expo/React Native neuron app; index.ts is its entry point.
+    Read docs/START-HERE.txt, then only documentation relevant to the task.
+  Axonic-neuron: hosted AoN service, shared protocol copy, OpenClaw and MCP
+    integrations. Read docs/START-HERE.txt and the relevant integration README.
+
+Authority and safety
+  Follow each repository's AGENTS.md and the user's latest explicit directions.
+  Dated reports are evidence of that date, not current deployment truth or
+  permission to repeat tests, clear data, change credentials, deploy or build.
+  Preserve unrelated staged/unstaged edits. Check git status before work.
+  Production builds require fresh explicit approval and use local PC builds by
+  default. No cleanup request authorizes deployment or normal-app installation.
+  Never put credentials, database contents or message exports in source control.
+
+Documentation navigation
+  Current module ownership and shared phone/AoN architecture:
+    D:/Proyects/Axonic-app/docs/architecture/INDEX.txt
+  Current local AoN integration checkout:
+    D:/Proyects/Axonic-app/builds/aon-operator-20261022
+  Do not overwrite the separate Axonic-neuron checkout when following this map.
+  The six existing Django docs describe migration/rollout history from before the
+  current neuron-first phone implementation. In particular, instructions assigning
+  Axon to FirstNeuron or suggesting an EAS production command are historical,
+  not current AI ownership or build policy. Keep them for incident context.
+  Current working-tree details live in the owning mobile/AoN repository. A local
+  file, commit or successful unit test does not establish a deployed release.
+
+Validation (non-production, no migrations applied)
+  .venv/Scripts/python.exe manage.py check --settings=config.settings_test
+  .venv/Scripts/python.exe manage.py makemigrations --check --dry-run --settings=config.settings_test
+  .venv/Scripts/python.exe manage.py test --settings=config.settings_test
+  scripts/verify.ps1 also runs mobile checks. Inspect commands before running.
+
+Retained local material
+  builds/, .codex-remote-attachments/, virtual environments, secrets, SQLite data,
+  collected static files and backups are not disposable merely because Git
+  ignores them. No cleanup in this pass deletes them.

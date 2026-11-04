@@ -1,4 +1,13 @@
-# ChatConnect — Real-time Chat, Voice & Video Calls
+# Axonic — Django website and legacy backend
+
+This repository still serves website, update/health and legacy API routes. It is
+not the source of the current mobile neuron runtime. Do not remove routed Django
+code merely because the current phone app no longer imports it.
+
+Start with [the workspace guide](docs/WORKSPACE.txt). Mobile code is in the sibling
+`Axonic-app` repository; hosted neurons and AI adapters are in `Axonic-neuron`.
+The setup/API reference below describes this Django service only, including its
+optional LiveKit integration, not the current peer-to-peer mobile architecture.
 
 A Django backend for instant messaging, voice calls, and video calls — powered by Django Channels (WebSockets) and LiveKit (WebRTC).
 
