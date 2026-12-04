@@ -145,6 +145,7 @@
                 <div class="nav-links">
                     <a href="#features">Features</a>
                     <a href="#download">Download</a>
+                    <a href="{% url 'public-network' %}">Network</a>
                     <a id="nav-login" class="nav-login" href="/login/">Log in on web</a>
                 </div>
             </nav>
@@ -222,7 +223,7 @@
         </section>
     </main>
     <footer>
-        <div class="shell footer-inner"><span>© {% now "Y" %} Axonic</span><a href="{% url 'privacy' %}">Privacy policy</a><a href="{% url 'privacy' %}#delete-account">Request account deletion</a></div>
+        <div class="shell footer-inner"><span>© {% now "Y" %} Axonic</span><a href="{% url 'public-network' %}">Network</a><a href="{% url 'privacy' %}">Privacy policy</a><a href="{% url 'privacy' %}#delete-account">Request account deletion</a></div>
     </footer>
     <script>
         // The web app stores its session locally. Make the landing CTA useful

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://schema.railpack.com",
+  "steps": {
+    "install": {
+      "commands": [
+        "COPY:requirements.lock requirements.lock",
+        "..."
+      ]
+    }
+  }
+}

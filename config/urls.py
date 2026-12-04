@@ -10,6 +10,7 @@ from django.urls import include, path
 
 from . import views
 from .health import readiness
+from .peer_directory_views import peer_advertisement, peer_directory, public_network
 from users.views import serve_blob, serve_profile_object
 
 
@@ -28,6 +29,9 @@ urlpatterns = [
     path("media-profile/<path:name>", serve_profile_object, name="media-profile"),
     # Web interface (templates)
     path("", views.landing_view, name="home"),
+    path("network/", public_network, name="public-network"),
+    path("api/network/v1/peers/", peer_directory, name="peer-directory"),
+    path("api/network/v1/advertisements/", peer_advertisement, name="peer-advertisement"),
     path("privacy/", views.privacy_view, name="privacy"),
     path("login/", views.login_view, name="login"),
     path("register/", views.register_view, name="register"),

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Axonic Network</title>
+    <style>
+        body { margin: 0; background: #05051a; color: #f8fbff; font: 1rem/1.6 system-ui, sans-serif; }
+        main { max-width: 52rem; margin: auto; padding: 2rem 1.25rem 4rem; }
+        a { color: #91effa; }
+        p, code { color: #acbddb; }
+        h1 { font-size: clamp(2rem, 6vw, 3.5rem); margin: .8rem 0 0; }
+        h2 { margin: 0 0 .35rem; font-size: 1.2rem; }
+        ul { list-style: none; padding: 0; }
+        li { margin: .75rem 0; padding: 1rem; border: 1px solid #28395c; border-radius: 1rem; background: #0d143a; overflow-wrap: anywhere; }
+        li p { margin: .4rem 0 0; }
+    </style>
+</head>
+<body>
+    <main>
+        <a href="{% url 'home' %}">Axonic home</a>
+        <h1>Axonic Network</h1>
+        <p>The peer directory lists published Axons of Network and the services they advertise. Your app verifies a peer’s identity before connecting.</p>
+        {% if catalog %}
+        <ul>
+            {% for peer in catalog.peers %}
+            <li>
+                <h2>{{ peer.name }}</h2>
+                <code>{{ peer.endpoint }}</code><br>
+                <code>{{ peer.account }}</code>
+                {% if peer.capabilities %}<p>{{ peer.capabilities|join:", " }}</p>{% endif %}
+            </li>
+            {% empty %}
+            <li>The directory currently lists no peers.</li>
+            {% endfor %}
+        </ul>
+        <a href="{% url 'peer-directory' %}">Signed directory JSON</a>
+        {% else %}
+        <p>The public peer directory is currently unavailable.</p>
+        {% endif %}
+    </main>
+</body>
+</html>

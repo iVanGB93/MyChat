@@ -1,23 +1,23 @@
 # Production maintenance
 
-## Deploy this change
+## Deploy Django
 
-Deploy the backend, Worker, and the single-replica Beat from the same commit.
-All builds install `requirements.txt`, which uses the checked-in constraints.
-Use Python 3.13. Do not install `requirements.lock` by itself: it constrains,
-rather than declares, platform-specific dependencies.
+Railway runs the `MyChat` Django service on Railpack. The named partial in
+`.railway/railway.ts` manages this service and leaves its variables under
+Railway control. Use `npm ci --prefix .railway` to install the IaC SDK, then
+review `railway config plan` before applying configuration.
+Railpack installs `requirements.txt` using Python 3.13. Its `railpack.json`
+copies the checked-in constraints into the install step.
 
-Set `CELERY_BROKER_URL` consistently across all three services, including the
-same Redis database number. The web service previously pointed to localhost.
-The new production resolver falls back to the configured Channels Redis URL
-for a missing/loopback broker; verify that this matches Worker and Beat before
-deployment. Do not copy secrets into files or logs.
+The production Worker and Beat services were retired. Scheduled legacy
+delivery retries, retention jobs, and automatic Django backups are no longer
+run. The current AoN network handles delivery independently. Existing Django
+records and previously stored backups are preserved.
 
 `/health/` is process liveness; `/ready/` checks PostgreSQL and both Redis uses,
 returns 503 on failure, and is the Railway deployment readiness probe.
-Neither endpoint establishes worker or scheduler liveness: verify recent task
-successes in Railway logs as well. Secure cookies and a short HSTS policy are
-enabled outside DEBUG; only health probes are exempt from HTTPS redirection.
+Secure cookies and a short HSTS policy are enabled outside DEBUG. The health
+probes are exempt from HTTPS redirection.
 
 ## Store updates
 
@@ -30,7 +30,7 @@ Play eligibility depends on account, installation source, device, and rollout.
 Sideloaded builds without Play support no longer get optional server prompts.
 iOS store discovery remains future work when the iOS app is published.
 
-## Backups — setup and restore validation required
+## Manual database backups
 
 Create a dedicated **private** Spaces bucket, without CDN or public bucket
 policy. Never use the media bucket. Set `BACKUP_SPACES_BUCKET` in the backup
@@ -40,10 +40,9 @@ archives contain sensitive account data. The command probes anonymous access
 using a harmless private sentinel before uploading any archive. Sentinel files
 are deliberately retained; no automated deletion is enabled.
 
-Set Worker `NIXPACKS_CONFIG_FILE=deploy/nixpacks-worker.toml` to include PostgreSQL
-17 tools in the worker build. Deploy the updated code before the first backup.
-The Worker needs the production database connection and Spaces endpoint/region.
-Run in the Worker console (use `/opt/venv/bin/python` if necessary):
+When a manual backup is needed, use an authorized environment with access to
+the production database, the private Spaces bucket, and matching PostgreSQL
+client tools. Run:
 
     python manage.py backup_database
 
@@ -52,16 +51,11 @@ uploads privately, checks object size/checksum metadata, and removes only its
 own temporary local files. It never prunes remote archives or alters the DB.
 Successful upload is **not** proof of successful restore.
 
-Before scheduling daily execution, download one archive securely, verify its
+To verify restorability, download the archive securely, verify its
 SHA-256 against metadata, restore with `pg_restore --exit-on-error --no-owner
 --no-acl` into a NEW isolated PostgreSQL database, and compare migration and
 table counts. Never run a restore command against the production database.
-Record restore evidence and configure alerts for missed/failed backups.
-After the drill succeeds, set `DATABASE_BACKUPS_ENABLED=true` on both Worker
-and the single Beat service and deploy them. This schedules 08:00 UTC daily;
-the task expires if not picked up within an hour, logs sanitized failures,
-and never automatically deletes archives. Keep this flag off until validated.
-Choose retention/cost limits before enabling automatic remote deletion.
+Record restore evidence. Database archives do not include media object contents.
 
 ### Restore evidence — 2026-09-13
 
@@ -84,9 +78,3 @@ succeeded in 2.26 seconds, creating a second verified archive at
 `postgres/2026/09/13/063151-2840e6d6b9be4da9b1e07c1e84b026f2.dump`.
 This verifies queue execution; the first clock-triggered daily run has not
 yet occurred as of this setup check.
-
-Daily scheduling requires the enabled flag on both deployed Worker and Beat;
-verify live settings and task execution after changing it. Failure logging is
-implemented, but an independent missed-backup alert and automatic retention
-are not configured. No Railway plan upgrade is required for these logical
-backups. Media object contents are not included in the database archive.

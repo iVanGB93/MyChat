@@ -9,6 +9,9 @@ Start with [the workspace guide](docs/WORKSPACE.txt). Mobile code is in the sibl
 The setup/API reference below describes this Django service only, including its
 optional LiveKit integration, not the current peer-to-peer mobile architecture.
 
+See [Public Axonic peer directory](docs/peer-directory.md) for the website's
+signed bootstrap catalog and publishing workflow.
+
 A Django backend for instant messaging, voice calls, and video calls — powered by Django Channels (WebSockets) and LiveKit (WebRTC).
 
 ## Tech Stack
@@ -91,20 +94,12 @@ python manage.py runserver
 celery -A config worker -l info
 ```
 
-### Railway background services
+### Railway deployment
 
-Production requires two services in addition to the web service. Create them
-from the same repository and environment so they share `DATABASE_URL`, Redis,
-and the media-storage variables:
-
-- **Worker** — set its Railway config file to
-  `/deploy/railway-worker.json`.
-- **Beat** — set its Railway config file to `/deploy/railway-beat.json` and run
-  exactly one replica so scheduled jobs are not emitted twice.
-
-The worker executes message-delivery sweeps, call-invite retries, and media
-cleanup. Beat schedules those tasks from `CELERY_BEAT_SCHEDULE`. The web
-service must remain on the root `/railway.json` configuration.
+The production Django service uses Railpack and the scoped configuration in
+`.railway/railway.ts`. Production no longer runs the legacy Celery Worker or Beat.
+See [Production maintenance](deploy/OPERATIONS.md) for readiness checks and
+the manual database backup procedure.
 
 ## API Endpoints
 

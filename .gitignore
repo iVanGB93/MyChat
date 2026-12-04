@@ -8,6 +8,7 @@ dist/
 build/
 # Local APKs, device diagnostics, and deployment staging artifacts
 /builds/
+/.railway/node_modules/
 # User-provided chat attachments are not project source; retain locally.
 /.codex-remote-attachments/
 eggs/
