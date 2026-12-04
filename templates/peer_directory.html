@@ -3,41 +3,165 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#05051a">
     <title>Axonic Network</title>
     <style>
-        body { margin: 0; background: #05051a; color: #f8fbff; font: 1rem/1.6 system-ui, sans-serif; }
-        main { max-width: 52rem; margin: auto; padding: 2rem 1.25rem 4rem; }
-        a { color: #91effa; }
-        p, code { color: #acbddb; }
-        h1 { font-size: clamp(2rem, 6vw, 3.5rem); margin: .8rem 0 0; }
-        h2 { margin: 0 0 .35rem; font-size: 1.2rem; }
-        ul { list-style: none; padding: 0; }
-        li { margin: .75rem 0; padding: 1rem; border: 1px solid #28395c; border-radius: 1rem; background: #0d143a; overflow-wrap: anywhere; }
-        li p { margin: .4rem 0 0; }
+        :root {
+            color-scheme: dark;
+            --night: #05051a;
+            --ink: #f8fbff;
+            --muted: #aabbd8;
+            --cyan: #91effa;
+            --line: #283959;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            background: radial-gradient(ellipse at 82% -10%, #182047 0, transparent 40rem), var(--night);
+            color: var(--ink);
+            font: 1rem/1.55 Inter, ui-sans-serif, system-ui, sans-serif;
+        }
+        a { color: var(--cyan); text-underline-offset: .24em; }
+        a:hover { color: #e4fcff; }
+        :focus-visible { outline: 2px solid var(--cyan); outline-offset: 4px; }
+        .shell { width: min(70rem, calc(100% - 3rem)); margin: auto; }
+        .top, .footer { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.25rem 0; }
+        .top { border-bottom: 1px solid var(--line); }
+        .brand { display: inline-flex; align-items: center; gap: .65rem; color: var(--ink); text-decoration: none; font-weight: 850; letter-spacing: .14em; }
+        .brand-mark { display: grid; width: 1.9rem; height: 1.9rem; place-items: center; border: 1px solid #38849d; border-radius: .55rem; color: var(--cyan); box-shadow: 0 0 1rem #22d8f22a; }
+        .hero { display: flex; align-items: flex-end; justify-content: space-between; gap: 2rem; padding: 3.8rem 0 2.8rem; }
+        h1 { margin: 0; font-size: clamp(2.8rem, 7vw, 5.5rem); letter-spacing: -.07em; line-height: 1; }
+        h1 span { color: var(--cyan); }
+        .intro { max-width: 31rem; margin: .9rem 0 0; font-size: 1.04rem; color: var(--muted); }
+        .download {
+            flex: none;
+            padding: .64rem 1rem;
+            border: 1px solid #39768c;
+            border-radius: .75rem;
+            background: #102841;
+            text-decoration: none;
+            font-weight: 700;
+        }
+        .download:hover { background: #193957; }
+        .directory { border-top: 1px solid var(--line); padding: 1.35rem 0 2.8rem; }
+        .directory-header { display: flex; align-items: baseline; flex-wrap: wrap; justify-content: space-between; gap: .35rem 1rem; margin-bottom: 1.05rem; }
+        .directory-header h2 { margin: 0; font-size: 1.15rem; }
+        .revision { margin: 0; color: var(--muted); font-size: .875rem; }
+        .peers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; list-style: none; margin: 0; padding: 0; }
+        .peer { min-width: 0; padding: 1.2rem; border: 1px solid var(--line); border-radius: 1.1rem; background: linear-gradient(155deg, #111c42, #090e25 70%); }
+        .peer h3 { margin: 0; font-size: 1.25rem; line-height: 1.2; overflow-wrap: anywhere; }
+        .capabilities { display: flex; flex-wrap: wrap; gap: .35rem; padding: 0; margin: .75rem 0 0; list-style: none; }
+        .capabilities li { padding: .18rem .5rem; border: 1px solid #285269; border-radius: 1rem; background: #112a42; color: #b1edf6; font-size: .75rem; }
+        dl { display: grid; gap: .8rem; margin: 1.15rem 0 0; }
+        .field { padding: .6rem .65rem; border-radius: .65rem; border: 1px solid #233452; background: #080f27; }
+        dt { color: var(--muted); font-size: .75rem; font-weight: 700; }
+        dd { display: flex; align-items: flex-start; gap: .45rem; margin: .3rem 0 0; }
+        code { flex: 1; min-width: 0; padding-top: .25rem; color: var(--ink); font: .77rem/1.55 ui-monospace, Consolas, monospace; overflow-wrap: anywhere; user-select: all; }
+        button {
+            min-width: 4rem;
+            min-height: 2.75rem;
+            flex: none;
+            padding: 0 .45rem;
+            border: 1px solid #314962;
+            border-radius: .45rem;
+            background: #142640;
+            color: var(--cyan);
+            font: inherit;
+            font-size: .75rem;
+            cursor: pointer;
+        }
+        button:hover { background: #1e3e59; }
+        .message { margin: 0; padding: 1rem; border: 1px solid var(--line); border-radius: .8rem; color: var(--muted); }
+        .feedback { min-height: 1.4em; margin: .6rem 0 0; color: var(--cyan); font-size: .85rem; }
+        .footer { flex-wrap: wrap; border-top: 1px solid var(--line); color: var(--muted); font-size: .875rem; }
+        @media (max-width: 58rem) { .peers { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        @media (max-width: 38rem) {
+            .shell { width: calc(100% - 1.75rem); }
+            .hero { align-items: flex-start; flex-direction: column; padding: 2.4rem 0 1.7rem; gap: 1rem; }
+            .peers { grid-template-columns: 1fr; }
+        }
     </style>
 </head>
 <body>
-    <main>
-        <a href="{% url 'home' %}">Axonic home</a>
-        <h1>Axonic Network</h1>
-        <p>The peer directory lists published Axons of Network and the services they advertise. Your app verifies a peer’s identity before connecting.</p>
-        {% if catalog %}
-        <ul>
-            {% for peer in catalog.peers %}
-            <li>
-                <h2>{{ peer.name }}</h2>
-                <code>{{ peer.endpoint }}</code><br>
-                <code>{{ peer.account }}</code>
-                {% if peer.capabilities %}<p>{{ peer.capabilities|join:", " }}</p>{% endif %}
-            </li>
-            {% empty %}
-            <li>The directory currently lists no peers.</li>
-            {% endfor %}
-        </ul>
-        <a href="{% url 'peer-directory' %}">Signed directory JSON</a>
-        {% else %}
-        <p>The public peer directory is currently unavailable.</p>
-        {% endif %}
+    <header class="top shell">
+        <a class="brand" href="{% url 'home' %}" aria-label="Axonic home"><span class="brand-mark" aria-hidden="true">A</span> AXONIC</a>
+        <a href="{% url 'home' %}#download">Get the app</a>
+    </header>
+    <main class="shell">
+        <section class="hero" aria-labelledby="network-heading">
+            <div>
+                <h1 id="network-heading">Axonic <span>Network</span></h1>
+                <p class="intro">Find published Axons of Network and copy their connection details. Axonic verifies each peer’s identity when it connects.</p>
+            </div>
+            {% if catalog %}<a class="download" href="{% url 'peer-directory' %}">View signed directory</a>{% endif %}
+        </section>
+        <section class="directory" aria-labelledby="peers-heading">
+            <div class="directory-header">
+                <h2 id="peers-heading">Peer directory{% if catalog %} · {{ catalog.peers|length }} AoN{{ catalog.peers|length|pluralize }}{% endif %}</h2>
+                {% if catalog %}<p class="revision">Revision {{ catalog.revision }} · Published {{ published_at|date:"M j, Y" }}</p>{% endif %}
+            </div>
+            {% if catalog and catalog.peers %}
+            <ul class="peers">
+                {% for peer in catalog.peers %}
+                <li class="peer">
+                    <h3>{{ peer.name }}</h3>
+                    {% if peer.capabilities %}
+                    <ul class="capabilities" aria-label="Advertised capabilities">
+                        {% for capability in peer.capabilities %}
+                        <li>{% if capability == 'message-relay' %}Message relay{% elif capability == 'media-relay' %}Media relay{% elif capability == 'push' %}Push notifications{% endif %}</li>
+                        {% endfor %}
+                    </ul>
+                    {% endif %}
+                    <dl>
+                        <div class="field">
+                            <dt>Peer address</dt>
+                            <dd><code>{{ peer.endpoint }}</code><button type="button" hidden data-copy="address" aria-label="Copy {{ peer.name }} address">Copy</button></dd>
+                        </div>
+                        <div class="field">
+                            <dt>Account ID</dt>
+                            <dd><code>{{ peer.account }}</code><button type="button" hidden data-copy="account ID" aria-label="Copy {{ peer.name }} account ID">Copy</button></dd>
+                        </div>
+                    </dl>
+                </li>
+                {% endfor %}
+            </ul>
+            <p class="feedback" role="status" id="copy-feedback"></p>
+            {% elif catalog %}
+            <p class="message">The directory currently lists no peers.</p>
+            {% else %}
+            <p class="message">The public peer directory is currently unavailable.</p>
+            {% endif %}
+        </section>
     </main>
+    <footer class="footer shell">
+        <span>© {% now "Y" %} Axonic</span>
+        <a href="{% url 'privacy' %}">Privacy policy</a>
+    </footer>
+    <script>
+        const feedback = document.getElementById('copy-feedback');
+        const copyButtons = document.querySelectorAll('[data-copy]');
+        for (const button of copyButtons) {
+            button.hidden = false;
+            button.addEventListener('click', async () => {
+                const code = button.previousElementSibling;
+                const field = button.dataset.copy;
+                for (const control of copyButtons) control.textContent = 'Copy';
+                feedback.textContent = '';
+                try {
+                    await navigator.clipboard.writeText(code.textContent);
+                    button.textContent = 'Copied';
+                    feedback.textContent = `Copied ${field}.`;
+                } catch {
+                    const range = document.createRange();
+                    range.selectNodeContents(code);
+                    const selection = window.getSelection();
+                    selection.removeAllRanges();
+                    selection.addRange(range);
+                    button.textContent = 'Selected';
+                    feedback.textContent = `Selected ${field}. Copy it from the selection.`;
+                }
+            });
+        }
+    </script>
 </body>
 </html>

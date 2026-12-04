@@ -1,6 +1,7 @@
 import json
 import sqlite3
 import time
+from datetime import UTC, datetime
 
 from django.conf import settings
 from django.http import JsonResponse
@@ -42,7 +43,9 @@ def peer_directory(request):
 @require_safe
 def public_network(request):
     catalog = _catalog(int(time.time()))
-    return render(request, "peer_directory.html", {"catalog": catalog[1] if catalog else None})
+    payload = catalog[1] if catalog else None
+    published_at = datetime.fromtimestamp(payload["issuedAt"], UTC) if payload else None
+    return render(request, "peer_directory.html", {"catalog": payload, "published_at": published_at})
 
 
 @csrf_exempt  # The signed advertisement, rather than a browser session, authorizes this write.

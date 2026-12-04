@@ -15,6 +15,8 @@
 - Never store account passwords, access tokens, Railway credentials, or other secrets in repository instructions or scripts.
 - Build-location preference (October 15, 2026): for both APK and AAB builds, compile locally on the user's PC with the Android/Gradle toolchain by default. Do not use Expo EAS cloud builds unless the user explicitly requests cloud execution. This does not remove Expo from the app. Preserve release feature flags, signing compatibility, and version-code discipline; report any local-build blocker rather than silently switching to the cloud. Continue to obtain explicit approval before each production build and separate approval before publication or official-app installation.
 
+- Release source tracking (November 13, 2026): Commit and push the exact tested AoN source before deploying it. After each explicitly authorized production mobile build passes validation, commit and push its exact source to GitHub and tag it with the app version (for example, `1.1.49`). Preserve unrelated edits and keep release artifacts and signing credentials out of Git.
+
 ## Saved command: "start the environment"
 
 When the user says **"start the environment"**, treat it as authorization to prepare the normal Axonic development setup below. Do not ask them to repeat these details. Check what is already running first and start only missing pieces.
